@@ -1,139 +1,111 @@
-# Active-Directory-Identity-Lifecycle-Management
-Enterprise Active Directory IAM lab demonstrating identity lifecycle management, RBAC, user provisioning, deprovisioning, and PowerShell auditing using Windows Server 2025.
 # Active Directory Identity Lifecycle Management
 
-![Active Directory](https://img.shields.io/badge/Active%20Directory-IAM-0078D4?style=for-the-badge)
-![PowerShell](https://img.shields.io/badge/PowerShell-Automation-5391FE?style=for-the-badge)
-![Windows Server](https://img.shields.io/badge/Windows%20Server-2025-0078D6?style=for-the-badge)
+**Author:** Jerome Crawford Jr.  
+**Project type:** Simulated IAM training lab  
+**Technologies:** Windows Server 2025 Server Core | AD DS | PowerShell | CSV
 
-## Project Overview
+## Project overview
 
-This project demonstrates enterprise Identity and Access Management (IAM) operations within a simulated Active Directory service desk environment.
+Simulated approved service-desk onboarding, department transfer, offboarding and account auditing.
 
-The project focuses on employee identity lifecycle management, secure account provisioning, departmental access modifications, account deprovisioning, least privilege, and PowerShell-based auditing.
+[Open the annotated evidence portfolio (PDF)](Evidence-Portfolio.pdf)
 
-All employee identities and service requests are fictional training examples.
+## Selected implementation evidence
 
-## Technologies Used
+### 01. Provision a Finance identity
 
-- Windows Server 2025 Server Core
-- Active Directory Domain Services (AD DS)
-- PowerShell
-- Active Directory Security Groups
-- CSV Reporting
+**What I did:** I created Marcus Johnson and retrieved the directory record.
 
-## Security Concepts
+**Verification / result:** The output shows Finance department and Enabled = False at initial provisioning.
 
-- Identity Lifecycle Management
-- Joiner-Mover-Leaver (JML)
-- Role-Based Access Control (RBAC)
-- Least Privilege
-- User Provisioning and Deprovisioning
-- Password Policy Management
-- Access Auditing
-- Security Group Administration
+![Provision a Finance identity](screenshots/01-finance-user-provisioning.png)
 
-## Lab Environment
+*Source: submitted Lab 06 PDF, page 2.*
 
-| Component | Configuration |
-|---|---|
-| Operating System | Windows Server 2025 |
-| Installation | Server Core |
-| Directory Service | Active Directory |
-| Lab Domain | iamlab.test |
-| Administration | PowerShell |
-| Environment | Private simulated enterprise lab |
+### 02. Verify Finance security group
 
-## Project Implementation
+**What I did:** I created and queried Finance-Team for department-based administration.
 
-### Phase 1: Employee Provisioning
+**Verification / result:** GroupCategory = Security and GroupScope = Global.
 
-- Verified the Active Directory domain.
-- Created a fictional employee account for Marcus Johnson.
-- Configured employee attributes and department information.
-- Created and verified the Finance-Team security group.
+![Verify Finance security group](screenshots/02-finance-security-group.png)
 
-### Phase 2: Account Activation
+*Source: submitted Lab 06 PDF, page 2.*
 
-- Configured a temporary password.
-- Required a password change at the next sign-in.
-- Enabled the employee account.
-- Reviewed the domain password policy.
-- Verified the account status.
+### 03. Verify account state and lockout status
 
-### Phase 3: Department Transfer
+**What I did:** I set a temporary password and enabled the account, then queried account properties.
 
-Simulated an employee transfer from Finance to Human Resources.
+**Verification / result:** Enabled = True, LockedOut = False and BadPwdCount = 0. The screenshot does not display the change-password-at-logon flag.
 
-- Removed outdated Finance security group membership.
-- Assigned appropriate HR security group membership.
-- Verified updated group memberships.
-- Applied least privilege principles.
+![Verify account state and lockout status](screenshots/03-account-activation.png)
 
-### Phase 4: Employee Offboarding
+*Source: submitted Lab 06 PDF, page 3.*
 
-- Disabled the employee account.
-- Removed department-specific security group membership.
-- Verified that the account was disabled.
-- Confirmed that only the default Domain Users group remained.
+### 04. Inspect domain password policy
 
-### Phase 5: Disabled Account Audit
+**What I did:** I queried the default domain password and account lockout settings.
 
-- Identified disabled Active Directory user accounts.
-- Selected relevant identity attributes.
-- Exported audit results into CSV format.
-- Re-imported the CSV report to verify its contents.
+**Verification / result:** Get-ADDefaultDomainPasswordPolicy displays the configured complexity, age and lockout values; inspection is not a claim of hardening.
 
-## PowerShell Commands
+![Inspect domain password policy](screenshots/04-password-policy.png)
 
-The following commands were used throughout the project:
+*Source: submitted Lab 06 PDF, page 3.*
 
-| Command | Purpose |
-|---|---|
-| Get-ADDomain | Verify the Active Directory domain |
-| New-ADUser | Create employee accounts |
-| Get-ADUser | Retrieve and verify user information |
-| New-ADGroup | Create security groups |
-| Set-ADAccountPassword | Configure account passwords |
-| Set-ADUser | Modify user account properties |
-| Enable-ADAccount | Activate user accounts |
-| Get-ADDefaultDomainPasswordPolicy | Review domain password requirements |
-| Disable-ADAccount | Disable employee accounts |
-| Remove-ADGroupMember | Remove outdated group memberships |
-| Get-ADPrincipalGroupMembership | Verify group memberships |
-| Search-ADAccount | Identify disabled accounts |
-| Export-Csv | Export audit evidence |
-| Import-Csv | Validate exported audit reports |
+### 05. Verify Finance-to-HR transfer
 
-## Verified Results
+**What I did:** I updated the employee department as part of a simulated mover request.
 
-- Successfully provisioned and enabled a fictional employee account.
-- Verified password-change-at-logon requirements.
-- Completed a simulated Finance-to-HR department transfer.
-- Removed outdated departmental group memberships.
-- Disabled an offboarded employee account.
-- Verified final security group memberships.
-- Identified five disabled user accounts.
-- Successfully exported and re-imported disabled-account audit evidence.
+**Verification / result:** Department = Human Resources. The source report describes Finance-Team removal and HR-Team assignment; this screenshot verifies the attribute only.
 
-## Project Scope
+![Verify Finance-to-HR transfer](screenshots/05-department-transfer.png)
 
-This project demonstrates Active Directory account and group administration in a controlled training environment.
+*Source: submitted Lab 06 PDF, page 4.*
 
-Cloud session revocation, external application entitlements, and permissions outside the lab were not within the project scope.
+### 06. Verify offboarded account status
 
-## Lessons Learned
+**What I did:** I disabled Marcus Johnson without deleting the directory object.
 
-- Identity lifecycle management requires verification at every stage.
-- Department transfers require removal of outdated permissions.
-- Account disablement and group membership removal are separate security actions.
-- PowerShell supports repeatable identity administration and auditing.
-- Documentation and verification are essential to IAM operations.
+**Verification / result:** Get-ADUser returns Enabled = False.
 
-## Author
+![Verify offboarded account status](screenshots/06-disable-user.png)
 
-Jerome Crawford Jr.
+*Source: submitted Lab 06 PDF, page 5.*
 
-CompTIA Security+ | CompTIA Network+
+### 07. Verify final group membership
 
-Identity & Access Management | Cybersecurity | IAM/PAM
+**What I did:** I removed department-specific group membership and queried remaining groups.
+
+**Verification / result:** The result lists only Domain Users; neither Finance-Team nor HR-Team appears.
+
+![Verify final group membership](screenshots/07-remove-entitlements.png)
+
+*Source: submitted Lab 06 PDF, page 5.*
+
+### 08. Audit disabled user accounts
+
+**What I did:** I used Search-ADAccount and Select-Object to list disabled user identities.
+
+**Verification / result:** Five records are returned, including Marcus Johnson. Guest and krbtgt were not modified.
+
+![Audit disabled user accounts](screenshots/08-disabled-account-audit.png)
+
+*Source: submitted Lab 06 PDF, page 6.*
+
+### 09. Validate exported CSV evidence
+
+**What I did:** I re-imported the disabled-account CSV and displayed its contents.
+
+**Verification / result:** The five records match the prior disabled-user query.
+
+![Validate exported CSV evidence](screenshots/09-csv-validation.png)
+
+*Source: submitted Lab 06 PDF, page 6.*
+
+## Scope and validation boundaries
+
+No production users or external sessions were tested. The supplied transfer screenshot verifies department attributes but does not independently display HR group membership at transfer; the report describes the group changes.
+
+## Evidence handling
+
+Images are extracted from the submitted lab reports. Some screenshots are cropped or masked for privacy and clarity; no command output or application result was generated or altered. Review all files before making the repository public.
